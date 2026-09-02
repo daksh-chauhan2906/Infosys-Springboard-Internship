@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 th:text="${event.id == null} ? 'Create Event' : 'Edit Event'">Event Form</h1>
+        <a th:href="@{/events}" class="btn btn-secondary">Back to Events</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-7">
+            <form th:object="${event}"
+                  th:action="${event.id == null} ? @{/events} : @{/events/{id}(id=${event.id})}"
+                  method="post">
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" id="name"
+                           th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}">
+                        <span th:errors="*{name}">Name error</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="date" class="form-label">Date</label>
+                    <input type="date" class="form-control" id="date"
+                           th:field="*{date}"
+                           th:classappend="${#fields.hasErrors('date')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('date')}">
+                        <span th:errors="*{date}">Date error</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="time" class="form-label">Time</label>
+                    <input type="time" class="form-control" id="time"
+                           th:field="*{time}"
+                           th:classappend="${#fields.hasErrors('time')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('time')}">
+                        <span th:errors="*{time}">Time error</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" rows="4"
+                              th:field="*{description}"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}">
+                        <span th:errors="*{description}">Description error</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status"
+                            th:field="*{status}"
+                            th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+                        <option value="">-- Select Status --</option>
+                        <option th:each="s : ${statuses}"
+                                th:value="${s}"
+                                th:text="${s}">Status</option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('status')}">
+                        <span th:errors="*{status}">Status error</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                        th:text="${event.id == null} ? 'Create Event' : 'Update Event'">Submit</button>
+                <a th:href="@{/events}" class="btn btn-outline-secondary ms-2">Cancel</a>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

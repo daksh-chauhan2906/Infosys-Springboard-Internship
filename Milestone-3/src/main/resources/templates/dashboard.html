@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <h1 class="mb-4">Dashboard</h1>
+
+    <!-- Summary stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Events</h5>
+                    <p class="card-text display-6" th:text="${eventCount}">0</p>
+                    <a th:href="@{/events}" class="text-white">View all events</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Venues</h5>
+                    <p class="card-text display-6" th:text="${venueCount}">0</p>
+                    <a th:href="@{/venues}" class="text-white">View all venues</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Resources</h5>
+                    <p class="card-text display-6" th:text="${resourceCount}">0</p>
+                    <a th:href="@{/resources}" class="text-white">View all resources</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-secondary">
+                <div class="card-body">
+                    <h5 class="card-title">Attendees</h5>
+                    <p class="card-text display-6" th:text="${attendeeCount}">0</p>
+                    <a th:href="@{/attendees}" class="text-white">View all attendees</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <h2 class="mb-3">Upcoming Events</h2>
+
+    <div th:if="${#lists.isEmpty(upcomingEvents)}" class="alert alert-secondary">
+        No upcoming events.
+    </div>
+
+    <div th:if="${not #lists.isEmpty(upcomingEvents)}">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="event : ${upcomingEvents}">
+                    <td>
+                        <a th:href="@{/events/{id}(id=${event.id})}"
+                           th:text="${event.name}">Event Name</a>
+                    </td>
+                    <td th:text="${event.date}">2024-01-01</td>
+                    <td th:text="${event.time}">09:00</td>
+                    <td>
+                        <span th:if="${event.status.name() == 'PLANNING'}"
+                              class="badge bg-secondary" th:text="${event.status}">PLANNING</span>
+                        <span th:if="${event.status.name() == 'CONFIRMED'}"
+                              class="badge bg-success" th:text="${event.status}">CONFIRMED</span>
+                        <span th:if="${event.status.name() == 'COMPLETED'}"
+                              class="badge bg-primary" th:text="${event.status}">COMPLETED</span>
+                        <span th:if="${event.status.name() == 'CANCELLED'}"
+                              class="badge bg-danger" th:text="${event.status}">CANCELLED</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</th:block>
+</body>
+</html>

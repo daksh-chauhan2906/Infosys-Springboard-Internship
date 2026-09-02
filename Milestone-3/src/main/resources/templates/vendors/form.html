@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 th:text="${vendor.id == null ? 'Add Vendor' : 'Edit Vendor'}">Vendor</h1>
+        <a th:href="@{/vendors}" class="btn btn-secondary">Back</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${vendor.id == null ? '/vendors' : '/vendors/' + vendor.id}"
+                  th:object="${vendor}" method="post">
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                    <input type="text" id="name" class="form-control"
+                           th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                           placeholder="Enter vendor name">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                         th:errors="*{name}">Name error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="service" class="form-label">Service <span class="text-danger">*</span></label>
+                    <input type="text" id="service" class="form-control"
+                           th:field="*{service}"
+                           th:classappend="${#fields.hasErrors('service')} ? 'is-invalid'"
+                           placeholder="e.g. Catering, Audio/Visual, Photography">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('service')}"
+                         th:errors="*{service}">Service error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" class="form-control"
+                           th:field="*{email}"
+                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                           placeholder="Enter email address (optional)">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                         th:errors="*{email}">Email error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input type="text" id="phone" class="form-control"
+                           th:field="*{phone}"
+                           placeholder="Enter phone number (optional)">
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                        th:text="${vendor.id == null ? 'Add Vendor' : 'Update Vendor'}">Submit</button>
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

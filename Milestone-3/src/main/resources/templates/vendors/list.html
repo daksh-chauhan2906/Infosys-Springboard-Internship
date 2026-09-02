@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Vendors</h1>
+        <div>
+            <a th:href="@{/vendors/assign}" class="btn btn-outline-primary me-2">Assign Vendor</a>
+            <a th:href="@{/vendors/new}" class="btn btn-primary">Add Vendor</a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Search -->
+    <form action="/vendors" method="get" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search vendors by name..."
+                   th:value="${search}">
+            <button type="submit" class="btn btn-outline-secondary">Search</button>
+            <a th:href="@{/vendors}" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </form>
+
+    <div th:if="${#lists.isEmpty(vendors)}" class="alert alert-secondary">
+        No vendors found.
+    </div>
+
+    <div th:if="${not #lists.isEmpty(vendors)}">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Service</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="v : ${vendors}">
+                    <td th:text="${v.name}">Name</td>
+                    <td th:text="${v.service}">Service</td>
+                    <td th:text="${v.email != null ? v.email : ''}">email</td>
+                    <td th:text="${v.phone != null ? v.phone : ''}">phone</td>
+                    <td>
+                        <a th:href="@{/vendors/{id}/edit(id=${v.id})}"
+                           class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                        <form th:action="@{/vendors/{id}/delete(id=${v.id})}" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this vendor?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</th:block>
+</body>
+</html>

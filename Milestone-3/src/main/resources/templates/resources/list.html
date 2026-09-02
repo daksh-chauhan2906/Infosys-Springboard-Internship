@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Resources</h1>
+        <a th:href="@{/resources/new}" class="btn btn-primary">Add Resource</a>
+    </div>
+
+    <!-- Success message -->
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <!-- Resources table -->
+    <div th:if="${#lists.isEmpty(resources)}" class="alert alert-secondary">
+        No resources found.
+    </div>
+
+    <div th:if="${not #lists.isEmpty(resources)}">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Total Quantity</th>
+                    <th>Available Quantity</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="resource : ${resources}">
+                    <td th:text="${resource.name}">Resource Name</td>
+                    <td th:text="${resource.totalQuantity}">0</td>
+                    <td th:text="${resource.availableQuantity}">0</td>
+                    <td>
+                        <a th:href="@{/resources/{id}/edit(id=${resource.id})}"
+                           class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+                        <form th:action="@{/resources/{id}/delete(id=${resource.id})}"
+                              method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this resource?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</th:block>
+</body>
+</html>

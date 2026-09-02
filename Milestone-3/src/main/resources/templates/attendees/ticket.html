@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Event Ticket</h1>
+        <a th:href="@{/attendees/{id}(id=${attendee.id})}" class="btn btn-secondary">Back</a>
+    </div>
+
+    <div class="card border-dark" style="max-width: 500px;">
+        <div class="card-header bg-dark text-white text-center">
+            <h4 class="mb-0">EventSphere</h4>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered mb-0">
+                <tr>
+                    <th>Ticket ID</th>
+                    <td><strong th:text="${attendee.ticketId}">TKT1001</strong></td>
+                </tr>
+                <tr>
+                    <th>Registration ID</th>
+                    <td th:text="${attendee.registrationId}">REG1001</td>
+                </tr>
+                <tr>
+                    <th>Attendee Name</th>
+                    <td th:text="${attendee.name}">Name</td>
+                </tr>
+                <tr>
+                    <th>Event Name</th>
+                    <td th:text="${attendee.event != null ? attendee.event.name : ''}">Event</td>
+                </tr>
+                <tr>
+                    <th>Event Date</th>
+                    <td th:text="${attendee.event != null ? attendee.event.date : ''}">Date</td>
+                </tr>
+                <tr>
+                    <th>Event Time</th>
+                    <td th:text="${attendee.event != null ? attendee.event.time : ''}">Time</td>
+                </tr>
+                <tr>
+                    <th>Venue</th>
+                    <td th:text="${attendee.event != null and attendee.event.venue != null ? attendee.event.venue.name : 'TBD'}">Venue</td>
+                </tr>
+                <tr>
+                    <th>Status</th>
+                    <td>
+                        <span th:if="${attendee.attendanceStatus != null and attendee.attendanceStatus.name() == 'REGISTERED'}"
+                              class="badge bg-secondary">REGISTERED</span>
+                        <span th:if="${attendee.attendanceStatus != null and attendee.attendanceStatus.name() == 'CHECKED_IN'}"
+                              class="badge bg-success">CHECKED IN</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>
