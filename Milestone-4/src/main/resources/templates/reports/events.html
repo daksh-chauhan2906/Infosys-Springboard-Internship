@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Event Report</h1>
+        <div>
+            <a th:href="@{/reports/csv/events}" class="btn btn-outline-success me-2">Export CSV</a>
+            <a th:href="@{/reports/csv/attendees}" class="btn btn-outline-secondary me-2">Attendee CSV</a>
+            <a th:href="@{/reports/csv/financial}" class="btn btn-outline-info">Financial CSV</a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(rows)}" class="alert alert-secondary">No events found.</div>
+
+    <div th:if="${not #lists.isEmpty(rows)}" class="table-responsive">
+        <table class="table table-striped table-hover table-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Venue</th>
+                    <th>Status</th>
+                    <th>Registrations</th>
+                    <th>Checked In</th>
+                    <th>Attendance %</th>
+                    <th>Resources</th>
+                    <th>Vendors</th>
+                    <th>Budget</th>
+                    <th>Expenses</th>
+                    <th>Remaining</th>
+                    <th>Sponsorship</th>
+                    <th>PDF</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="row : ${rows}">
+                    <td th:text="${row.id}">1</td>
+                    <td><a th:href="@{/events/{id}(id=${row.id})}" th:text="${row.name}">Name</a></td>
+                    <td th:text="${row.startDate}">Start</td>
+                    <td th:text="${row.endDate}">End</td>
+                    <td th:text="${row.venueName}">Venue</td>
+                    <td><span class="badge bg-secondary" th:text="${row.status}">Status</span></td>
+                    <td th:text="${row.registrations}">0</td>
+                    <td th:text="${row.checkedIn}">0</td>
+                    <td th:text="${row.attendanceRate} + '%'">0%</td>
+                    <td th:text="${row.resourceCount}">0</td>
+                    <td th:text="${row.vendorCount}">0</td>
+                    <td th:text="'$' + ${row.budget}">$0</td>
+                    <td th:text="'$' + ${row.expenses}">$0</td>
+                    <td th:text="'$' + ${row.remainingBudget}">$0</td>
+                    <td th:text="'$' + ${row.sponsorshipRevenue}">$0</td>
+                    <td><a th:href="@{/reports/events/{id}/pdf(id=${row.id})}" class="btn btn-sm btn-outline-dark">PDF</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</th:block>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 th:text="${sponsor.id == null ? 'Add Sponsor' : 'Edit Sponsor'}">Sponsor</h1>
+        <a th:href="@{/sponsors}" class="btn btn-secondary">Back</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${sponsor.id == null ? '/sponsors' : '/sponsors/' + sponsor.id}"
+                  th:object="${sponsor}" method="post">
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                    <input type="text" id="name" class="form-control" th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" placeholder="Company or individual name">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="contactEmail" class="form-label">Contact Email</label>
+                    <input type="email" id="contactEmail" class="form-control" th:field="*{contactEmail}"
+                           th:classappend="${#fields.hasErrors('contactEmail')} ? 'is-invalid'" placeholder="email@example.com">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}">Error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="contactPhone" class="form-label">Contact Phone</label>
+                    <input type="text" id="contactPhone" class="form-control" th:field="*{contactPhone}" placeholder="Phone number">
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                        th:text="${sponsor.id == null ? 'Add Sponsor' : 'Update Sponsor'}">Submit</button>
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

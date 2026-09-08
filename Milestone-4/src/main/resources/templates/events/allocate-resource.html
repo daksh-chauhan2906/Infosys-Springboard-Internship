@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Allocate Resource</h1>
+        <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-secondary">Back to Event</a>
+    </div>
+
+    <p>Event: <strong th:text="${event.name}">Name</strong></p>
+    <p class="text-muted small">
+        <span th:if="${event.startDateTime != null}" th:text="${event.startDateTime}">Start</span>
+        <span th:if="${event.endDateTime != null}" th:text="' to ' + ${event.endDateTime}">End</span>
+    </p>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/events/{id}/allocate-resource(id=${event.id})}" method="post">
+
+                <div class="mb-3">
+                    <label for="resourceId" class="form-label">Resource <span class="text-danger">*</span></label>
+                    <select id="resourceId" name="resourceId" class="form-select">
+                        <option value="">-- Select Resource --</option>
+                        <option th:each="r : ${resources}"
+                                th:value="${r.id}"
+                                th:text="${r.name} + ' (Total: ' + ${r.totalQuantity} + ', Available*: ' + ${r.availableQuantity} + ')'">
+                        </option>
+                    </select>
+                    <small class="text-muted">* Available quantity shown is the global remaining count. Actual availability depends on your event's time window.</small>
+                </div>
+
+                <div class="mb-3">
+                    <label for="quantity" class="form-label">Quantity <span class="text-danger">*</span></label>
+                    <input type="number" id="quantity" name="quantity" class="form-control"
+                           min="1" value="1" placeholder="Enter quantity">
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="bufferBefore" class="form-label">Setup Buffer (minutes before event)</label>
+                        <input type="number" id="bufferBefore" name="bufferBefore" class="form-control"
+                               min="0" value="0" placeholder="e.g. 60">
+                        <small class="text-muted">Time needed to set up before the event starts.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="bufferAfter" class="form-label">Teardown Buffer (minutes after event)</label>
+                        <input type="number" id="bufferAfter" name="bufferAfter" class="form-control"
+                               min="0" value="0" placeholder="e.g. 60">
+                        <small class="text-muted">Time needed to pack up after the event ends.</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Allocate</button>
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

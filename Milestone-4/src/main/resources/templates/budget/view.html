@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Budget: <span th:text="${event.name}">Event</span></h1>
+        <div>
+            <a th:href="@{/expenses/event/{id}(id=${event.id})}" class="btn btn-outline-secondary me-2">View Expenses</a>
+            <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-secondary">Back to Event</a>
+        </div>
+    </div>
+
+    <div th:if="${!isOwner}" class="alert alert-info">
+        You are viewing this budget in read-only mode.
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${budgetExceeded}" class="alert alert-danger">
+        Warning: Total expenses have exceeded the budget.
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h6>Total Budget</h6>
+                    <p class="fs-4" th:text="${budget != null ? '$' + budget.totalBudget : 'Not set'}">$0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h6>Total Expenses</h6>
+                    <p class="fs-4" th:text="'$' + ${totalExpenses}">$0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div th:class="${budgetExceeded} ? 'card text-white bg-danger' : 'card text-white bg-success'">
+                <div class="card-body">
+                    <h6>Remaining</h6>
+                    <p class="fs-4" th:text="'$' + ${remainingBudget}">$0</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h6>Utilization</h6>
+                    <p class="fs-4" th:text="${utilization} + '%'">0%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${isOwner}" class="card">
+        <div class="card-header" th:text="${budget != null ? 'Update Budget' : 'Set Budget'}">Budget</div>
+        <div class="card-body">
+            <form th:action="@{/budget/event/{id}(id=${event.id})}" th:object="${budgetForm}" method="post">
+                <div class="mb-3">
+                    <label for="totalBudget" class="form-label">Total Budget ($) <span class="text-danger">*</span></label>
+                    <input type="number" id="totalBudget" step="0.01" min="0" class="form-control"
+                           th:field="*{totalBudget}"
+                           th:classappend="${#fields.hasErrors('totalBudget')} ? 'is-invalid'"
+                           placeholder="e.g. 10000.00">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('totalBudget')}"
+                         th:errors="*{totalBudget}">Error</div>
+                </div>
+                <button type="submit" class="btn btn-primary"
+                        th:text="${budget != null ? 'Update Budget' : 'Set Budget'}">Save</button>
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

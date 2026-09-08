@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 th:text="${venue.id == null} ? 'Add Venue' : 'Edit Venue'">Venue Form</h1>
+        <a th:href="@{/venues}" class="btn btn-secondary">Back to Venues</a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form th:object="${venue}"
+                  th:action="${venue.id == null} ? @{/venues} : @{/venues/{id}(id=${venue.id})}"
+                  th:method="${venue.id == null} ? 'post' : 'post'"
+                  method="post">
+
+                <!-- Hidden method override for PUT/POST — uses POST for both since controller handles POST /{id} -->
+                <input type="hidden" th:if="${venue.id != null}" name="_method" value="post" />
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" id="name"
+                           th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}">
+                        <span th:errors="*{name}">Name error</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="location" class="form-label">Location</label>
+                    <input type="text" class="form-control" id="location"
+                           th:field="*{location}"
+                           th:classappend="${#fields.hasErrors('location')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('location')}">
+                        <span th:errors="*{location}">Location error</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="capacity" class="form-label">Capacity</label>
+                    <input type="number" class="form-control" id="capacity"
+                           th:field="*{capacity}"
+                           th:classappend="${#fields.hasErrors('capacity')} ? 'is-invalid'"
+                           min="1" max="100000" />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('capacity')}">
+                        <span th:errors="*{capacity}">Capacity error</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                        th:text="${venue.id == null} ? 'Create Venue' : 'Update Venue'">Submit</button>
+                <a th:href="@{/venues}" class="btn btn-outline-secondary ms-2">Cancel</a>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

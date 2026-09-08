@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Attendees for <span th:text="${event.name}">Event</span></h1>
+        <div>
+            <a th:href="@{/attendees/register(eventId=${event.id})}" class="btn btn-primary me-2">Register Attendee</a>
+            <a th:href="@{/attendees}" class="btn btn-secondary">All Attendees</a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(attendees)}" class="alert alert-secondary">
+        No attendees registered for this event.
+    </div>
+
+    <div th:if="${not #lists.isEmpty(attendees)}">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Registration ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="a : ${attendees}">
+                    <td th:text="${a.registrationId}">REG1001</td>
+                    <td>
+                        <a th:href="@{/attendees/{id}(id=${a.id})}" th:text="${a.name}">Name</a>
+                    </td>
+                    <td th:text="${a.email}">email</td>
+                    <td th:text="${a.phone != null ? a.phone : ''}">phone</td>
+                    <td>
+                        <span th:if="${a.attendanceStatus != null and a.attendanceStatus.name() == 'REGISTERED'}"
+                              class="badge bg-secondary">REGISTERED</span>
+                        <span th:if="${a.attendanceStatus != null and a.attendanceStatus.name() == 'CHECKED_IN'}"
+                              class="badge bg-success">CHECKED IN</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/attendees/{id}/ticket(id=${a.id})}"
+                           class="btn btn-sm btn-outline-info">Ticket</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</th:block>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Event Report - PDF</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; font-size: 13px; }
+        h1 { font-size: 20px; margin-bottom: 5px; }
+        h2 { font-size: 15px; margin-top: 20px; margin-bottom: 5px; border-bottom: 1px solid #ccc; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+        th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+        th { background-color: #f0f0f0; }
+        .no-print { margin-bottom: 20px; }
+        @media print { .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button onclick="window.print()">Print / Save as PDF</button>
+        <a th:href="@{/reports/events}" style="margin-left: 15px;">Back to Reports</a>
+    </div>
+
+    <h1>EventSphere - Event Report</h1>
+    <p>Generated for event ID: <span th:text="${event.id}">1</span></p>
+
+    <h2>Event Details</h2>
+    <table>
+        <tr><th>Name</th><td th:text="${row.name}">Name</td></tr>
+        <tr><th>Start</th><td th:text="${row.startDate}">Start</td></tr>
+        <tr><th>End</th><td th:text="${row.endDate}">End</td></tr>
+        <tr><th>Venue</th><td th:text="${row.venueName}">Venue</td></tr>
+        <tr><th>Status</th><td th:text="${row.status}">Status</td></tr>
+    </table>
+
+    <h2>Attendance</h2>
+    <table>
+        <tr><th>Total Registrations</th><td th:text="${row.registrations}">0</td></tr>
+        <tr><th>Checked In</th><td th:text="${row.checkedIn}">0</td></tr>
+        <tr><th>Attendance Rate</th><td th:text="${row.attendanceRate} + '%'">0%</td></tr>
+    </table>
+
+    <h2>Attendee List</h2>
+    <div th:if="${#lists.isEmpty(attendees)}"><p>No attendees registered.</p></div>
+    <table th:if="${not #lists.isEmpty(attendees)}">
+        <thead>
+            <tr><th>Reg. ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Ticket ID</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="a : ${attendees}">
+                <td th:text="${a.registrationId}">REG</td>
+                <td th:text="${a.name}">Name</td>
+                <td th:text="${a.email}">Email</td>
+                <td th:text="${a.phone != null ? a.phone : '-'}">Phone</td>
+                <td th:text="${a.ticketId}">TKT</td>
+                <td th:text="${a.attendanceStatus}">Status</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Vendors</h2>
+    <div th:if="${#lists.isEmpty(vendorAssignments)}"><p>No vendors assigned.</p></div>
+    <table th:if="${not #lists.isEmpty(vendorAssignments)}">
+        <thead><tr><th>Vendor Name</th><th>Service</th></tr></thead>
+        <tbody>
+            <tr th:each="va : ${vendorAssignments}">
+                <td th:text="${va.vendor.name}">Name</td>
+                <td th:text="${va.vendor.service}">Service</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Resources</h2>
+    <div th:if="${#lists.isEmpty(allocations)}"><p>No resources allocated.</p></div>
+    <table th:if="${not #lists.isEmpty(allocations)}">
+        <thead><tr><th>Resource</th><th>Quantity</th><th>Buffer Before (min)</th><th>Buffer After (min)</th></tr></thead>
+        <tbody>
+            <tr th:each="al : ${allocations}">
+                <td th:text="${al.resource.name}">Resource</td>
+                <td th:text="${al.quantity}">0</td>
+                <td th:text="${al.bufferBeforeMinutes}">0</td>
+                <td th:text="${al.bufferAfterMinutes}">0</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Budget and Expenses</h2>
+    <table>
+        <tr><th>Total Budget</th><td th:text="'$' + ${row.budget}">$0</td></tr>
+        <tr><th>Total Expenses</th><td th:text="'$' + ${row.expenses}">$0</td></tr>
+        <tr><th>Remaining Budget</th><td th:text="'$' + ${row.remainingBudget}">$0</td></tr>
+        <tr><th>Sponsorship Revenue</th><td th:text="'$' + ${row.sponsorshipRevenue}">$0</td></tr>
+    </table>
+
+</body>
+</html>

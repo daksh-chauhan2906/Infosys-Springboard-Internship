@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Register - ' + ${event.name}">Register</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+</head>
+<body class="bg-light">
+
+<nav class="navbar bg-dark navbar-dark px-4 py-2">
+    <a class="navbar-brand" th:href="@{/register}">EventSphere</a>
+    <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Organizer Login</a>
+</nav>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+
+            <!-- Back link -->
+            <a th:href="@{/register}" class="btn btn-sm btn-outline-secondary mb-3">
+                &larr; Enter a different code
+            </a>
+
+            <!-- Event details card -->
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0" th:text="${event.name}">Event Name</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4">Start</dt>
+                        <dd class="col-sm-8"
+                            th:text="${event.startDateTime != null}
+                                     ? ${#temporals.format(event.startDateTime, 'dd MMM yyyy, hh:mm a')}
+                                     : 'TBD'">Start</dd>
+
+                        <dt class="col-sm-4">End</dt>
+                        <dd class="col-sm-8"
+                            th:text="${event.endDateTime != null}
+                                     ? ${#temporals.format(event.endDateTime, 'dd MMM yyyy, hh:mm a')}
+                                     : 'TBD'">End</dd>
+
+                        <dt class="col-sm-4">Venue</dt>
+                        <dd class="col-sm-8"
+                            th:text="${event.venue != null} ? ${event.venue.name} : 'To be announced'">Venue</dd>
+
+                        <dt class="col-sm-4">Code</dt>
+                        <dd class="col-sm-8">
+                            <code th:text="${event.registrationCode}">CODE</code>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Registration form -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Complete Your Registration</h5>
+                </div>
+                <div class="card-body p-4">
+
+                    <div th:if="${errorMessage}"
+                         class="alert alert-danger" th:text="${errorMessage}"></div>
+
+                    <form th:action="@{/register/{code}(code=${event.registrationCode})}"
+                          th:object="${attendee}"
+                          method="post"
+                          novalidate>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold">
+                                Full Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="name" class="form-control"
+                                   th:field="*{name}"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   placeholder="Enter your full name"
+                                   autocomplete="name">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('name')}"
+                                 th:errors="*{name}">Error</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold">
+                                Email Address <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" id="email" class="form-control"
+                                   th:field="*{email}"
+                                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                   placeholder="your@email.com"
+                                   autocomplete="email">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('email')}"
+                                 th:errors="*{email}">Error</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="phone" class="form-label fw-semibold">
+                                Mobile Number <span class="text-danger">*</span>
+                            </label>
+                            <input type="tel" id="phone" class="form-control"
+                                   th:field="*{phone}"
+                                   th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                                   placeholder="e.g. 9876543210"
+                                   autocomplete="tel">
+                            <div class="invalid-feedback"
+                                 th:if="${#fields.hasErrors('phone')}"
+                                 th:errors="*{phone}">Error</div>
+                            <div class="form-text">7 to 15 digits. You may include a country code prefix (e.g. +91).</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-dark w-100 py-2">
+                            Register Now
+                        </button>
+
+                        <p class="text-muted small text-center mt-3 mb-0">
+                            By registering you confirm your details are correct.
+                        </p>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

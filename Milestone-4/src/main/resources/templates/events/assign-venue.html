@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Assign Venue</h1>
+        <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-secondary">Back to Event</a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+        <span th:text="${errorMessage}">Error message</span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form th:action="@{/events/{id}/assign-venue(id=${event.id})}" method="post">
+
+                <div class="mb-3">
+                    <label for="venueId" class="form-label">Venue</label>
+                    <select class="form-select" id="venueId" name="venueId">
+                        <option value="">-- Select a Venue --</option>
+                        <option th:each="venue : ${venues}"
+                                th:value="${venue.id}"
+                                th:text="${venue.name}">Venue Name</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Assign Venue</button>
+                <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-outline-secondary ms-2">Cancel</a>
+
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

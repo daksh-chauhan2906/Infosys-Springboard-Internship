@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSphere - Login</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+</head>
+<body class="bg-light">
+<div class="container">
+    <div class="row justify-content-center mt-5 mb-5">
+        <div class="col-md-4">
+
+            <!-- Organizer login card -->
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white text-center">
+                    <h4 class="mb-0">EventSphere</h4>
+                    <small>Organizer Login</small>
+                </div>
+                <div class="card-body p-4">
+                    <div th:if="${param.error}" class="alert alert-danger">
+                        Invalid username or password.
+                    </div>
+                    <div th:if="${param.logout}" class="alert alert-success">
+                        You have been logged out.
+                    </div>
+                    <div th:if="${successMessage}" class="alert alert-success"
+                         th:text="${successMessage}"></div>
+
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" id="username" name="username"
+                                   class="form-control" placeholder="Enter username" autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" id="password" name="password"
+                                   class="form-control" placeholder="Enter password">
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100">Login</button>
+                    </form>
+                    <hr>
+                    <p class="text-center text-muted small mb-0">
+                        Don't have an account?
+                        <a th:href="@{/signup}">Sign Up</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Attendee registration entry point -->
+            <div class="card mt-3 border-info">
+                <div class="card-body text-center py-3">
+                    <p class="mb-2 text-muted small">
+                        <strong>Attending an event?</strong><br>
+                        You don't need an account to register as an attendee.
+                    </p>
+                    <a th:href="@{/register}" class="btn btn-outline-dark btn-sm px-4">
+                        Register for an Event
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

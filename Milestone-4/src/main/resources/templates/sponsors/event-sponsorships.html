@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Sponsorships: <span th:text="${event.name}">Event</span></h1>
+        <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-secondary">Back to Event</a>
+    </div>
+
+    <div th:if="${!isOwner}" class="alert alert-info">You are viewing sponsorships in read-only mode.</div>
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Total Revenue: <strong th:text="'$' + ${totalAmount}">$0</strong></h5>
+        </div>
+    </div>
+
+    <div th:if="${isOwner}" class="card mb-4">
+        <div class="card-header">Add Sponsorship</div>
+        <div class="card-body">
+            <form th:action="@{/sponsors/event/{id}/add(id=${event.id})}" th:object="${sponsorshipForm}" method="post" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Sponsor <span class="text-danger">*</span></label>
+                    <select name="sponsorId" class="form-select">
+                        <option value="">-- Select Sponsor --</option>
+                        <option th:each="s : ${allSponsors}" th:value="${s.id}" th:text="${s.name}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Amount ($) <span class="text-danger">*</span></label>
+                    <input type="number" step="0.01" min="0.01" class="form-control" th:field="*{amount}"
+                           th:classappend="${#fields.hasErrors('amount')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}">Err</div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Date <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" th:field="*{date}"
+                           th:classappend="${#fields.hasErrors('date')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('date')}" th:errors="*{date}">Err</div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(sponsorships)}" class="alert alert-secondary">No sponsorships yet.</div>
+    <div th:if="${not #lists.isEmpty(sponsorships)}">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr><th>Sponsor</th><th>Amount</th><th>Date</th><th th:if="${isOwner}">Action</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="sp : ${sponsorships}">
+                    <td th:text="${sp.sponsor.name}">Sponsor</td>
+                    <td th:text="'$' + ${sp.amount}">$0</td>
+                    <td th:text="${sp.date}">Date</td>
+                    <td th:if="${isOwner}">
+                        <form th:action="@{/sponsors/sponsorship/{id}/delete(id=${sp.id})}" method="post" class="d-inline">
+                            <input type="hidden" name="eventId" th:value="${event.id}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</th:block>
+</body>
+</html>

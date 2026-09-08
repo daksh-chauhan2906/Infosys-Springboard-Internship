@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="card border-success mt-4">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">Registration Successful</h4>
+        </div>
+        <div class="card-body">
+            <p>Your attendee has been registered successfully. Details are shown below.</p>
+
+            <table class="table table-bordered w-auto">
+                <tr>
+                    <th>Attendee Name</th>
+                    <td th:text="${attendeeName}">Name</td>
+                </tr>
+                <tr>
+                    <th>Event</th>
+                    <td th:text="${eventName}">Event</td>
+                </tr>
+                <tr>
+                    <th>Registration ID</th>
+                    <td><strong th:text="${registrationId}">REG1001</strong></td>
+                </tr>
+                <tr>
+                    <th>Ticket ID</th>
+                    <td><strong th:text="${ticketId}">TKT1001</strong></td>
+                </tr>
+            </table>
+
+            <div class="mt-3">
+                <a th:href="@{/attendees}" class="btn btn-secondary me-2">View All Attendees</a>
+                <a th:href="@{/attendees/register}" class="btn btn-primary">Register Another</a>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

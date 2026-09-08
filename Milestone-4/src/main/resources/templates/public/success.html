@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSphere - Registration Confirmed</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .card { border: 1px solid #ccc !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar bg-dark navbar-dark px-4 py-2 no-print">
+    <a class="navbar-brand" th:href="@{/register}">EventSphere</a>
+</nav>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+
+            <!-- Success banner -->
+            <div class="alert alert-success text-center mb-4 no-print" role="alert">
+                <strong>You are registered!</strong>
+                Save or print your ticket below.
+            </div>
+
+            <!-- Ticket card -->
+            <div class="card shadow" id="ticket">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <div class="fw-bold fs-5">EventSphere</div>
+                    <small class="text-white-50">Event Ticket</small>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-bordered mb-0" style="border-radius:0;">
+                        <tbody>
+                            <tr>
+                                <th class="bg-light" style="width:40%">Ticket ID</th>
+                                <td><strong class="font-monospace" th:text="${ticketId}">TKT1001</strong></td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Registration ID</th>
+                                <td class="font-monospace" th:text="${registrationId}">REG1001</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Attendee</th>
+                                <td th:text="${attendeeName}">Name</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Event</th>
+                                <td th:text="${eventName}">Event</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Date &amp; Time</th>
+                                <td id="formattedStart" th:attr="data-raw=${eventStart}"
+                                    th:text="${eventStart}">Time</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Venue</th>
+                                <td th:text="${venueName}">Venue</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light">Status</th>
+                                <td><span class="badge bg-success">REGISTERED</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer text-muted small text-center">
+                    Present this ticket at the event entrance.
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="d-flex gap-2 mt-4 no-print">
+                <button onclick="window.print()" class="btn btn-dark flex-fill py-2">
+                    Print / Save as PDF
+                </button>
+                <a th:href="@{/register}" class="btn btn-outline-secondary flex-fill py-2">
+                    Register Another
+                </a>
+            </div>
+
+            <p class="text-center text-muted small mt-3 no-print">
+                Use <strong>Print / Save as PDF</strong> to save your ticket to your device.
+            </p>
+
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    // Format the raw ISO datetime string (e.g. "2027-03-01T09:00") into a readable string
+    const el = document.getElementById('formattedStart');
+    if (el) {
+        const raw = el.getAttribute('data-raw');
+        if (raw && raw.length > 0) {
+            try {
+                const d = new Date(raw);
+                if (!isNaN(d.getTime())) {
+                    const opts = {
+                        weekday: 'long', year: 'numeric', month: 'long',
+                        day: 'numeric', hour: '2-digit', minute: '2-digit'
+                    };
+                    el.textContent = d.toLocaleString(undefined, opts);
+                }
+            } catch (ex) {
+                // keep original text if parsing fails
+            }
+        }
+    }
+</script>
+</body>
+</html>

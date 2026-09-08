@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-warning mt-5">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">403 - Access Denied</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text"
+                       th:text="${errorMessage} ?: 'You do not have permission to perform this action.'">
+                        You do not have permission to perform this action.
+                    </p>
+                    <a th:href="@{/}" class="btn btn-primary">Back to Dashboard</a>
+                    <a th:href="@{/events}" class="btn btn-outline-secondary ms-2">My Events</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

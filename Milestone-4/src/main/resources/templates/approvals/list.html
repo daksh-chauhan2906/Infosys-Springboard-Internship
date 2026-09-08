@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <h1 class="mb-4">Approval Requests</h1>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <h4 class="mb-3">Pending Requests</h4>
+
+    <div th:if="${#lists.isEmpty(pendingRequests)}" class="alert alert-secondary">No pending requests.</div>
+
+    <div th:if="${not #lists.isEmpty(pendingRequests)}">
+        <table class="table table-striped table-hover mb-5">
+            <thead class="table-warning">
+                <tr><th>Event</th><th>Type</th><th>Description</th><th>Amount</th><th>Date</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${pendingRequests}">
+                    <td th:text="${r.event.name}">Event</td>
+                    <td th:text="${r.requestType}">Type</td>
+                    <td th:text="${r.description}">Description</td>
+                    <td th:text="${r.amount != null ? '$' + r.amount : '-'}">Amount</td>
+                    <td th:text="${r.createdDate}">Date</td>
+                    <td>
+                        <form th:action="@{/approvals/{id}/approve(id=${r.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success me-1">Approve</button>
+                        </form>
+                        <form th:action="@{/approvals/{id}/reject(id=${r.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h4 class="mb-3">All Requests</h4>
+
+    <div th:if="${#lists.isEmpty(allRequests)}" class="alert alert-secondary">No requests found.</div>
+
+    <div th:if="${not #lists.isEmpty(allRequests)}">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr><th>Event</th><th>Type</th><th>Description</th><th>Amount</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="r : ${allRequests}">
+                    <td th:text="${r.event.name}">Event</td>
+                    <td th:text="${r.requestType}">Type</td>
+                    <td th:text="${r.description}">Description</td>
+                    <td th:text="${r.amount != null ? '$' + r.amount : '-'}">Amount</td>
+                    <td th:text="${r.createdDate}">Date</td>
+                    <td>
+                        <span th:if="${r.status.name() == 'PENDING'}" class="badge bg-warning text-dark">PENDING</span>
+                        <span th:if="${r.status.name() == 'APPROVED'}" class="badge bg-success">APPROVED</span>
+                        <span th:if="${r.status.name() == 'REJECTED'}" class="badge bg-danger">REJECTED</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</th:block>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 th:text="${event.id == null} ? 'Create Event' : 'Edit Event'">Event Form</h1>
+        <a th:href="@{/events}" class="btn btn-secondary">Back</a>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form th:object="${event}"
+                  th:action="${event.id == null} ? @{/events} : @{/events/{id}(id=${event.id})}"
+                  method="post">
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Event Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="name"
+                           th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" />
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}"
+                         th:errors="*{name}">Error</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="startDateTime" class="form-label">Start Date &amp; Time <span class="text-danger">*</span></label>
+                        <input type="datetime-local" class="form-control" id="startDateTime"
+                               th:field="*{startDateTime}"
+                               th:classappend="${#fields.hasErrors('startDateTime')} ? 'is-invalid'" />
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('startDateTime')}"
+                             th:errors="*{startDateTime}">Error</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="endDateTime" class="form-label">End Date &amp; Time <span class="text-danger">*</span></label>
+                        <input type="datetime-local" class="form-control" id="endDateTime"
+                               th:field="*{endDateTime}"
+                               th:classappend="${#fields.hasErrors('endDateTime')} ? 'is-invalid'" />
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('endDateTime')}"
+                             th:errors="*{endDateTime}">Error</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" rows="4"
+                              th:field="*{description}"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}"
+                         th:errors="*{description}">Error</div>
+                </div>
+
+                <div class="mb-3" th:if="${event.id != null}">
+                    <label for="status" class="form-label">Status</label>
+                    <select class="form-select" id="status" th:field="*{status}">
+                        <option value="">-- Select Status --</option>
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}">Status</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary"
+                        th:text="${event.id == null} ? 'Create Event' : 'Update Event'">Submit</button>
+                <a th:href="@{/events}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </form>
+        </div>
+
+        <!-- Show registration code for existing events -->
+        <div class="col-md-4" th:if="${event.id != null and event.registrationCode != null}">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">Event Registration Code</div>
+                <div class="card-body">
+                    <p class="mb-1 text-muted small">Share this code with attendees for public self-registration:</p>
+                    <h4 class="font-monospace" th:text="${event.registrationCode}">EV-XXXXXX</h4>
+                    <a th:href="@{/register/{code}(code=${event.registrationCode})}"
+                       target="_blank" class="btn btn-outline-info btn-sm mt-2">Preview Registration Page</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

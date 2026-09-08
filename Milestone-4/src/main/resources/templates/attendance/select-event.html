@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <h1 class="mb-4">Attendance Check-In</h1>
+    <p class="text-muted">Select an event to begin checking in attendees.</p>
+
+    <div th:if="${#lists.isEmpty(events)}" class="alert alert-secondary">
+        No events available.
+    </div>
+
+    <div th:if="${not #lists.isEmpty(events)}" class="row">
+        <div class="col-md-7">
+            <div class="list-group">
+                <a th:each="e : ${events}"
+                   th:href="@{/attendance/event/{id}(id=${e.id})}"
+                   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong th:text="${e.name}">Event Name</strong>
+                        <small class="d-block text-muted">
+                            <span th:if="${e.startDateTime != null}" th:text="${e.startDateTime}">Start</span>
+                            <span th:if="${e.endDateTime != null}" th:text="' to ' + ${e.endDateTime}">End</span>
+                        </small>
+                    </div>
+                    <span th:if="${e.status != null}"
+                          th:text="${e.status}"
+                          th:classappend="${e.status.name() == 'PLANNING'} ? 'badge bg-secondary' :
+                                         (${e.status.name() == 'CONFIRMED'} ? 'badge bg-success' :
+                                         (${e.status.name() == 'COMPLETED'} ? 'badge bg-primary' :
+                                         'badge bg-danger'))"
+                          class="badge">Status</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

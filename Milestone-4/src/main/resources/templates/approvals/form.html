@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>New Approval Request</h1>
+        <a th:href="@{/approvals}" class="btn btn-secondary">Back</a>
+    </div>
+
+    <p>Event: <strong th:text="${event.name}">Event</strong></p>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/approvals/event/{id}(id=${event.id})}"
+                  th:object="${approvalRequest}" method="post">
+
+                <div class="mb-3">
+                    <label for="requestType" class="form-label">Request Type <span class="text-danger">*</span></label>
+                    <input type="text" id="requestType" class="form-control" th:field="*{requestType}"
+                           th:classappend="${#fields.hasErrors('requestType')} ? 'is-invalid'"
+                           placeholder="e.g. Budget Increase, Venue Change">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('requestType')}" th:errors="*{requestType}">Error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                    <textarea id="description" class="form-control" rows="4" th:field="*{description}"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                              placeholder="Describe the request in detail"></textarea>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="amount" class="form-label">Amount ($) <span class="text-muted">(optional)</span></label>
+                    <input type="number" id="amount" step="0.01" min="0" class="form-control"
+                           th:field="*{amount}" placeholder="Leave blank if not applicable">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+            </form>
+        </div>
+    </div>
+
+</th:block>
+</body>
+</html>

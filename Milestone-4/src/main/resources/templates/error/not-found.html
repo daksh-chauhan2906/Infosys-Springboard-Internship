@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger mt-5">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">404 - Not Found</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text" th:text="${errorMessage}">The requested resource could not be found.</p>
+                    <a th:href="@{/}" class="btn btn-primary">Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+</body>
+</html>

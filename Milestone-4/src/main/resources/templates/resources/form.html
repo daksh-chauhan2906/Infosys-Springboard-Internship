@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<div th:fragment="content">
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <h2 th:text="${resource.id == null} ? 'Add Resource' : 'Edit Resource'">Resource Form</h2>
+
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:object="${resource}"
+                  th:action="${resource.id == null} ? @{/resources} : @{/resources/{id}(id=${resource.id})}"
+                  method="post">
+
+                <input type="hidden" name="_method"
+                       th:if="${resource.id != null}" value="put" />
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text"
+                           id="name"
+                           class="form-control"
+                           th:field="*{name}"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'" />
+                    <div class="text-danger" th:if="${#fields.hasErrors('name')}"
+                         th:errors="*{name}">Name error</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="totalQuantity" class="form-label">Total Quantity</label>
+                    <input type="number"
+                           id="totalQuantity"
+                           class="form-control"
+                           th:field="*{totalQuantity}"
+                           th:classappend="${#fields.hasErrors('totalQuantity')} ? 'is-invalid'"
+                           min="1"
+                           max="999999" />
+                    <div class="text-danger" th:if="${#fields.hasErrors('totalQuantity')}"
+                         th:errors="*{totalQuantity}">Total quantity error</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${resource.id == null} ? 'Add Resource' : 'Save Changes'">Submit</span>
+                    </button>
+                    <a th:href="@{/resources}" class="btn btn-secondary">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

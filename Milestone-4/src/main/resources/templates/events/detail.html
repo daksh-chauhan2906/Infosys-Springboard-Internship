@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Non-owner read-only notice -->
+    <div th:if="${!isOwner}" class="alert alert-info">
+        You are viewing this event in read-only mode. Only the event organizer can make changes.
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 th:text="${event.name}">Event Name</h1>
+        <!-- Owner-only action buttons -->
+        <div th:if="${isOwner}">
+            <a th:href="@{/events/{id}/edit(id=${event.id})}" class="btn btn-secondary me-2">Edit</a>
+            <form th:action="@{/events/{id}/delete(id=${event.id})}" method="post" class="d-inline"
+                  onsubmit="return confirm('Delete this event?');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header">Event Details</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Start</dt>
+                        <dd class="col-sm-8" th:text="${event.startDateTime}">Start</dd>
+                        <dt class="col-sm-4">End</dt>
+                        <dd class="col-sm-8" th:text="${event.endDateTime}">End</dd>
+                        <dt class="col-sm-4">Description</dt>
+                        <dd class="col-sm-8"
+                            th:text="${event.description != null and !#strings.isEmpty(event.description)}
+                                     ? ${event.description} : 'No description'">Desc</dd>
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8">
+                            <span th:text="${event.status}"
+                                  th:classappend="${event.status != null and event.status.name() == 'PLANNING'} ? 'badge bg-secondary' :
+                                                  (${event.status != null and event.status.name() == 'CONFIRMED'} ? 'badge bg-primary' :
+                                                  (${event.status != null and event.status.name() == 'COMPLETED'} ? 'badge bg-success' :
+                                                  'badge bg-danger'))"
+                                  class="badge bg-secondary">Status</span>
+                        </dd>
+                        <dt class="col-sm-4">Organizer</dt>
+                        <dd class="col-sm-8"
+                            th:text="${event.organizer != null ? event.organizer.fullName : 'N/A'}">Organizer</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <!-- Venue -->
+            <div class="card mb-4">
+                <div class="card-header">Venue</div>
+                <div class="card-body">
+                    <p th:if="${event.venue != null}" th:text="${event.venue.name}" class="mb-2">Venue</p>
+                    <p th:if="${event.venue == null}" class="text-muted mb-2">No venue assigned</p>
+                    <!-- Assign Venue: owner only -->
+                    <a th:if="${isOwner}"
+                       th:href="@{/events/{id}/assign-venue(id=${event.id})}"
+                       class="btn btn-outline-primary btn-sm">Assign Venue</a>
+                </div>
+            </div>
+
+            <!-- Registration Code — visible to all organizers -->
+            <div class="card mb-4 border-info" th:if="${event.registrationCode != null}">
+                <div class="card-header bg-info text-white">Registration Code</div>
+                <div class="card-body">
+                    <h5 class="font-monospace mb-1" th:text="${event.registrationCode}">CODE</h5>
+                    <p class="text-muted small mb-2">Share this code with attendees.</p>
+                    <a th:href="@{/register/{code}(code=${event.registrationCode})}"
+                       target="_blank" class="btn btn-outline-info btn-sm">Open Public Registration Page</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status update form — owner only -->
+    <div class="card mb-4" th:if="${isOwner}">
+        <div class="card-header">Update Status</div>
+        <div class="card-body">
+            <form th:action="@{/events/{id}/status(id=${event.id})}" method="post" class="row g-2 align-items-center">
+                <div class="col-auto">
+                    <select name="status" class="form-select">
+                        <option th:each="s : ${T(com.eventsphere.model.EventStatus).values()}"
+                                th:value="${s.name()}" th:text="${s.name()}"
+                                th:selected="${event.status != null and event.status == s}"></option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resource allocations -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Resource Allocations</span>
+            <!-- Allocate button: owner only -->
+            <a th:if="${isOwner}"
+               th:href="@{/events/{id}/allocate-resource(id=${event.id})}"
+               class="btn btn-outline-success btn-sm">Allocate Resource</a>
+        </div>
+        <div class="card-body">
+            <div th:if="${#lists.isEmpty(event.resourceAllocations)}" class="text-muted">No resources allocated.</div>
+            <table th:if="${not #lists.isEmpty(event.resourceAllocations)}"
+                   class="table table-bordered table-sm mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Resource</th>
+                        <th>Qty</th>
+                        <th>Buffer Before</th>
+                        <th>Buffer After</th>
+                        <th>Effective Window</th>
+                        <th th:if="${isOwner}">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${event.resourceAllocations}">
+                        <td th:text="${a.resource.name}">Name</td>
+                        <td th:text="${a.quantity}">0</td>
+                        <td th:text="${a.bufferBeforeMinutes} + ' min'">0 min</td>
+                        <td th:text="${a.bufferAfterMinutes} + ' min'">0 min</td>
+                        <td>
+                            <span th:if="${a.effectiveStart != null}"
+                                  th:text="${a.effectiveStart} + ' to ' + ${a.effectiveEnd}">Window</span>
+                        </td>
+                        <!-- Remove button: owner only -->
+                        <td th:if="${isOwner}">
+                            <form th:action="@{/events/{id}/deallocate/{aid}(id=${event.id},aid=${a.id})}"
+                                  method="post">
+                                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <a th:href="@{/attendees/event/{id}(id=${event.id})}" class="btn btn-outline-secondary me-2">
+            View Attendees
+        </a>
+        <a th:href="@{/events}" class="btn btn-secondary">Back to Events</a>
+    </div>
+
+</th:block>
+</body>
+</html>

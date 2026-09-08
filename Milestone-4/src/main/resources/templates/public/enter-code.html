@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventSphere - Register for an Event</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}">
+</head>
+<body class="bg-light">
+
+<nav class="navbar bg-dark navbar-dark px-4 py-2">
+    <a class="navbar-brand" th:href="@{/register}">EventSphere</a>
+    <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Organizer Login</a>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-5">
+
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white text-center py-3">
+                    <h4 class="mb-0">Event Registration</h4>
+                    <small class="text-white-50">Enter your event code to register</small>
+                </div>
+                <div class="card-body p-4">
+
+                    <div th:if="${errorMessage}"
+                         class="alert alert-danger d-flex align-items-center" role="alert">
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+
+                    <p class="text-muted mb-4">
+                        Your event organizer will share a registration code (e.g. <code>EV-A3F9B2</code>).
+                        Enter it below to find your event and complete registration.
+                    </p>
+
+                    <form id="codeForm" novalidate>
+                        <div class="mb-4">
+                            <label for="code" class="form-label fw-semibold">
+                                Registration Code <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="code" name="code"
+                                   class="form-control form-control-lg text-uppercase font-monospace"
+                                   placeholder="EV-XXXXXX"
+                                   autocomplete="off"
+                                   autocorrect="off"
+                                   autocapitalize="characters"
+                                   maxlength="20"
+                                   required>
+                            <div class="invalid-feedback" id="codeError">
+                                Please enter a registration code.
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-dark w-100 py-2">
+                            Find Event
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+            <p class="text-center text-muted small mt-4">
+                Are you an event organizer?
+                <a th:href="@{/login}">Log in here</a>
+            </p>
+
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    document.getElementById('codeForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const input = document.getElementById('code');
+        const code  = input.value.trim().toUpperCase();
+
+        if (!code) {
+            input.classList.add('is-invalid');
+            return;
+        }
+        input.classList.remove('is-invalid');
+
+        // Navigate to /register/{code}
+        window.location.href = '/register/' + encodeURIComponent(code);
+    });
+
+    // Remove invalid state as user types
+    document.getElementById('code').addEventListener('input', function () {
+        this.classList.remove('is-invalid');
+        this.value = this.value.toUpperCase();
+    });
+</script>
+</body>
+</html>
